@@ -1,0 +1,369 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>PenPal Station</title>
+
+    <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Patrick+Hand&family=Gaegu:wght@300;400;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+
+    <!-- CSS 연결 -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+
+  <body>
+    <!-- 로딩 화면 -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+      <div class="spinner"></div>
+      <p data-i18n="loading">Loading...</p>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 로그인 화면 -->
+    <section id="loginView" class="login-view">
+      <div class="login-card fade-in">
+        <div class="stamp">AIR MAIL</div>
+
+        <h1 class="logo" data-i18n="appTitle">PenPal Station</h1>
+
+        <p class="slogan" data-i18n="slogan">
+          Connect through letters, understand through cultures.
+        </p>
+
+        <p class="login-description" data-i18n="loginDescription">
+          Read and write anonymous international letters after Google login.
+          Only nationality is shown.
+        </p>
+
+        <button id="googleLoginBtn" class="primary-btn" type="button">
+          <span>✉️</span>
+          <span data-i18n="googleLogin">Continue with Google</span>
+        </button>
+
+        <p id="loginError" class="error-message"></p>
+      </div>
+    </section>
+
+    <!-- 메인 앱 화면 -->
+    <section id="appView" class="app-view hidden">
+      <!-- 상단 영역 -->
+      <header class="top-header">
+        <div>
+          <h1 class="logo small-logo" data-i18n="appTitle">
+            PenPal Station
+          </h1>
+
+          <p class="slogan small-slogan" data-i18n="slogan">
+            Connect through letters, understand through cultures.
+          </p>
+        </div>
+
+        <div class="header-actions">
+          <!-- 포인트 표시 -->
+          <div class="point-badge">
+            <span>🎟️</span>
+            <span data-i18n="pointsLabel">Points</span>
+            <strong id="pointCount">0</strong>
+          </div>
+<!-- 내 국적 설정 버튼 -->
+<button id="nationalitySettingBtn" class="ghost-btn nationality-setting-btn" type="button">
+  <span id="userNationalityFlag">🌏</span>
+  <span id="userNationalityText">Set nationality</span>
+</button>
+          <!-- 언어 선택 -->
+          <div class="language-control" title="Language">
+    <span class="language-icon">🌐</span>
+
+    <select id="languageSelect" class="soft-select language-select" aria-label="Language">
+      <option value="en">English</option>
+      <option value="ko">한국어</option>
+      <option value="es">Español</option>
+      <option value="vi">Tiếng Việt</option>
+      <option value="ru">Русский</option>
+      <option value="my">မြန်မာ</option>
+      <option value="zh">中文</option>
+      <option value="ja">日本語</option>
+    </select>
+  </div>
+
+          <!-- 다크모드 버튼 -->
+          <button id="darkModeBtn" class="ghost-btn" type="button">
+            <span id="darkModeIcon">🌙</span>
+            <span data-i18n="darkMode">Dark Mode</span>
+          </button>
+
+          <!-- 로그아웃 버튼 -->
+          <button id="logoutBtn" class="ghost-btn" type="button">
+            <span>🚪</span>
+            <span data-i18n="logout">Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-layout">
+        <!-- 검색 및 필터 영역 -->
+        <section class="panel filter-panel fade-in">
+          <div class="section-title-row">
+            <h2 data-i18n="searchFilterTitle">
+              Search & Filter Letters
+            </h2>
+
+            <span class="count-pill">
+              <span data-i18n="totalLetters">Total letters</span>
+              <strong id="letterCount">0</strong>
+            </span>
+          </div>
+
+          <div class="filter-grid">
+            <!-- 제목 검색 -->
+            <input
+              id="searchInput"
+              class="soft-input"
+              type="text"
+              data-i18n-placeholder="searchPlaceholder"
+              placeholder="Search by title"
+            />
+
+            <!-- 국가 필터 -->
+            <select id="nationalityFilter" class="soft-select">
+              <option value="all" data-i18n="allNationalities">
+                All nationalities
+              </option>
+            </select>
+
+            <!-- 감정 태그 필터 -->
+            <select id="emotionFilter" class="soft-select">
+              <option value="all" data-i18n="allEmotions">
+                All emotions
+              </option>
+
+              <option value="Happy" data-emotion-option="Happy">Happy</option>
+              <option value="Excited" data-emotion-option="Excited">Excited</option>
+              <option value="Thankful" data-emotion-option="Thankful">Thankful</option>
+              <option value="Curious" data-emotion-option="Curious">Curious</option>
+              <option value="Worried" data-emotion-option="Worried">Worried</option>
+              <option value="Lonely" data-emotion-option="Lonely">Lonely</option>
+              <option value="Sad" data-emotion-option="Sad">Sad</option>
+              <option value="Hopeful" data-emotion-option="Hopeful">Hopeful</option>
+            </select>
+
+            <!-- 정렬 -->
+            <select id="sortSelect" class="soft-select">
+              <option value="newest" data-i18n="newest">
+                Newest first
+              </option>
+              <option value="oldest" data-i18n="oldest">
+                Oldest first
+              </option>
+            </select>
+          </div>
+        </section>
+
+        <div class="content-grid">
+          <!-- 편지 작성 영역 -->
+          <section class="panel letter-form-panel fade-in">
+            <h2 data-i18n="writeLetterTitle">
+              Write a Letter
+            </h2>
+
+            <p class="panel-subtitle" data-i18n="writeLetterSubtitle">
+              Share your thoughts and earn 1 point.
+            </p>
+            <div class="point-guide">
+  <strong data-i18n="pointGuideTitle">How points work</strong>
+
+  <ul>
+    <li data-i18n="pointGuideWrite">Write a letter to earn 1 point.</li>
+    <li data-i18n="pointGuideRead">Read a new letter by spending 1 point.</li>
+    <li data-i18n="pointGuideAgain">Already opened letters can be read again for free.</li>
+  </ul>
+</div>
+
+            <form id="letterForm" class="letter-form">
+              <!-- 편지 제목 -->
+              <label>
+                <span data-i18n="letterTitleLabel">Letter Title</span>
+
+                <input
+                  id="titleInput"
+                  class="soft-input"
+                  type="text"
+                  maxlength="80"
+                  required
+                  data-i18n-placeholder="letterTitlePlaceholder"
+                  placeholder="Write a warm title"
+                />
+              </label>
+  <!-- 국적 -->
+
+<!-- 내 국적 자동 표시 -->
+<div class="profile-nationality-box">
+  <div>
+    <strong data-i18n="autoNationalityTitle">Your nationality</strong>
+    <p data-i18n="autoNationalityDesc">
+      Your profile nationality will be used automatically.
+    </p>
+  </div>
+
+  <button id="openNationalityFromFormBtn" class="ghost-btn" type="button">
+    <span id="formNationalityFlag">🌏</span>
+    <span id="formNationalityText" data-i18n="setNationality">Set nationality</span>
+  </button>
+</div>
+
+              <!-- 감정 태그 -->
+              <label>
+                <span data-i18n="emotionLabel">Emotion Tag</span>
+
+                <select id="emotionInput" class="soft-select" required>
+                  <option value="" data-i18n="selectEmotion">
+                    Select emotion
+                  </option>
+
+                  <option value="Happy" data-emotion-option="Happy">Happy</option>
+                  <option value="Excited" data-emotion-option="Excited">Excited</option>
+                  <option value="Thankful" data-emotion-option="Thankful">Thankful</option>
+                  <option value="Curious" data-emotion-option="Curious">Curious</option>
+                  <option value="Worried" data-emotion-option="Worried">Worried</option>
+                  <option value="Lonely" data-emotion-option="Lonely">Lonely</option>
+                  <option value="Sad" data-emotion-option="Sad">Sad</option>
+                  <option value="Hopeful" data-emotion-option="Hopeful">Hopeful</option>
+                </select>
+              </label>
+
+              <!-- 편지 내용 -->
+              <label>
+                <span data-i18n="contentLabel">Letter Content</span>
+  <textarea
+    id="contentInput"
+    class="soft-textarea"
+    rows="9"
+    minlength="100"
+    required
+    data-i18n-placeholder="contentPlaceholder"
+    placeholder="Write your anonymous letter here..."
+  ></textarea>
+  <div class="content-helper">
+  <span id="contentCount">0 / 100 minimum</span>
+</div>
+              </label>
+
+              <button type="submit" class="primary-btn submit-btn">
+                <span>📮</span>
+                <span data-i18n="uploadLetter">Upload Letter</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- 편지 목록 영역 -->
+          <section class="panel letter-list-panel fade-in">
+            <h2 data-i18n="letterListTitle">
+              Letter List
+            </h2>
+
+            <p class="panel-subtitle" data-i18n="letterListSubtitle">
+              Open a letter by spending 1 point.
+            </p>
+
+            <!-- JS에서 편지 카드가 들어오는 영역 -->
+            <div id="letterList" class="letter-list"></div>
+
+            <!-- 빈 상태 UI -->
+            <div id="emptyState" class="empty-state hidden">
+              <div class="empty-icon">📭</div>
+              <p data-i18n="emptyLetters">
+                No letters have been registered.
+              </p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </section>
+<!-- 국적 선택 모달 -->
+<div id="nationalityModal" class="modal-backdrop hidden">
+  <article class="modal-card nationality-modal-card">
+    <button id="nationalityModalCloseBtn" class="modal-close" type="button">
+      ×
+    </button>
+
+    <div class="modal-header">
+      <span class="emotion-chip">🌏</span>
+
+      <h2 data-i18n="chooseNationalityTitle">
+        Choose your nationality
+      </h2>
+
+      <p data-i18n="chooseNationalityDesc">
+        Your name will not be shown. Only your nationality will appear.
+      </p>
+
+      <p id="nationalityModalNotice" class="nationality-modal-notice"></p>
+    </div>
+
+    <div id="nationalityOptions" class="nationality-options"></div>
+
+    <button id="saveNationalityBtn" class="primary-btn submit-btn" type="button">
+      <span>💾</span>
+      <span data-i18n="saveNationality">Save nationality</span>
+    </button>
+  </article>
+</div>
+    <!-- 편지 읽기 모달 -->
+    <div id="letterModal" class="modal-backdrop hidden">
+      <article class="modal-card letter-open-animation">
+        <button id="modalCloseBtn" class="modal-close" type="button">
+          ×
+        </button>
+
+        <div class="modal-header">
+          <span id="modalEmotion" class="emotion-chip"></span>
+
+          <h2 id="modalTitle"></h2>
+
+          <p id="modalMeta"></p>
+        </div>
+
+        <div class="letter-paper">
+          <p id="modalContent"></p>
+        </div>
+        <section id="commentSection" class="comment-section hidden">
+  <div class="comment-title-row">
+    <h3 data-i18n="commentsTitle">Comments</h3>
+    <span id="commentAccessText" class="comment-access-text"></span>
+  </div>
+
+  <form id="commentForm" class="comment-form">
+    <input
+      id="commentInput"
+      class="soft-input"
+      type="text"
+      maxlength="300"
+      data-i18n-placeholder="commentPlaceholder"
+      placeholder="Leave a warm comment..."
+    />
+
+    <button type="submit" class="comment-submit-btn">
+      <span data-i18n="postComment">Post</span>
+    </button>
+  </form>
+
+  <div id="commentList" class="comment-list"></div>
+</section>
+        
+      </article>
+    </div>
+
+    <!-- JavaScript 연결 -->
+  <script type="module" src="./app-fixed.js?v=1"></script>
+  </body>
+  </html>
